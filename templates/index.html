@@ -1,0 +1,141 @@
+{% extends "base.html" %}{% block content %}
+<style>
+.grid{display:grid;grid-template-columns:1.12fr 1fr;gap:24px;align-items:start}
+#live{font-size:13px;font-weight:600;color:#196753;background:#dcf3e7;padding:6px 12px;border-radius:30px;white-space:nowrap}
+.choice{display:flex;align-items:center;text-align:left;background:white;color:inherit;border:1px solid #dae5e1;margin-top:16px;gap:15px;padding:18px}
+.choice:hover,.choice.selected{background:#eff9f5;border-color:#138370}
+.choice.selected{box-shadow:inset 0 0 0 1px #138370}
+.choice small{display:block;font-size:14px;font-weight:400;margin-top:3px}
+.icon{display:grid;place-items:center;width:46px;height:46px;border-radius:14px;background:#d8f1e6;color:#126958}
+#P .icon{background:#f3eaff;color:#7358a9}#D .icon{background:#e2efff;color:#3469ad}
+.choice:after{content:"";margin-left:auto;border-radius:50%;width:17px;height:17px;border:1px solid #adbfba}
+.selected:after{border:5px solid #147464;width:10px;height:10px}
+.banner{background:#104f48;color:white;position:relative;padding:26px 28px;overflow:hidden}
+.banner b{font-size:50px;display:block;letter-spacing:-2px;line-height:1.25}.banner small{color:#caeae0}
+.ticket{overflow:hidden;padding:0}.inside{padding:24px 28px}
+.metrics{display:flex;margin:19px 0 24px;border-top:1px dashed #cddbd7;padding-top:18px}
+.metrics div{flex:1}.metrics div+div{border-left:1px solid #dae6e2;padding-left:24px}
+.metrics b{display:block;font-size:23px}#hint{text-align:center;display:block;margin-top:12px}
+#list{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}#list span{padding:6px 10px;background:#edf5f2;border-radius:8px;font-weight:600}
+@media(max-width:760px){.grid{grid-template-columns:1fr;gap:16px}.choice{padding:12px;margin-top:10px}.inside,.banner{padding:20px}.ticket{padding:0}h1{font-size:27px}#live{font-size:12px;padding:4px 8px}}
+.choice{transition:transform .15s,background .15s}
+.choice:hover:not(:disabled){transform:translateY(-2px)}
+.banner{background:linear-gradient(115deg,#093e39,#176856);padding:30px}
+.banner small,.eyebrow{font-weight:700;letter-spacing:1.6px;text-transform:uppercase;font-size:11px}
+.eyebrow{color:#24695e;margin:0 0 9px}
+.banner b{font-size:clamp(46px,6vw,64px);letter-spacing:-2px;font-variant-numeric:tabular-nums}
+#list:empty{display:none}#list span:first-child{background:#125e52;color:white}
+#action{min-height:54px}#action.leave{background:#fff6f3;color:#9c3a29;border:1px solid #edd0c8}
+#hint{font-size:13px}#hint:empty{display:none}
+.scan{display:flex;align-items:center;gap:20px;margin-top:22px;padding:16px 22px}
+.scan img{width:108px;height:108px}.scan p{font-size:14px;margin:4px 0}
+#progress{display:flex;justify-content:space-between;gap:6px;margin:2px 0 22px}
+#progress[hidden]{display:none}#progress span{flex:1;font-size:12px;text-align:center;color:#56716c;border-top:5px solid #e1ece8;padding-top:6px}
+#progress .on{color:#126555;border-color:#169879;font-weight:700}
+#departments[hidden]{display:none}.active .choice:disabled{display:none}
+.active #departments h2{display:none}.active .choice.selected{margin:0;cursor:default;transform:none}
+.active .choice.selected:after{display:none}
+.active #departments{padding:0;border:none}
+@media(max-width:760px){
+ .active .ticket{grid-row:1}.active #departments{display:none}
+ .banner{padding:20px}.scan{padding:14px;gap:8px}.scan img{width:84px;height:84px}
+ .scan a{overflow-wrap:anywhere}.choice{margin-top:9px;padding:10px 12px}
+ .grid{gap:14px}.icon{width:40px;height:40px}.choice small{font-size:13px}
+ .metrics{padding-top:12px;margin:12px 0 16px}.inside{padding:17px 20px}
+ main>p{margin-bottom:16px;font-size:14px}
+}
+@media(max-width:760px){
+ .eyebrow{display:none}main{padding:16px 0}#departments{padding:15px}
+ .active #departments{padding:0}.choice{padding:8px 10px}
+ .banner{padding:14px 20px}.banner b{font-size:39px}
+ .inside{padding:14px 18px}.metrics{margin:10px 0 12px}
+}
+</style>
+<div class="eyebrow">{% if staff %}Reception{% else %}Walk-in visits{% endif %}</div>
+<div class="row"><h1 id="heading">{% if staff %}Staff desk{% else %}Clinic queue{% endif %}</h1><span id="live">Connecting</span></div>
+<p id="subtitle">{% if staff %}Select a department to manage its queue.{% else %}Book a token and follow your turn from your phone.{% endif %}</p>
+<div class="grid">
+<section class="card" id="departments"><h2>Choose a department</h2>
+{% for key, info in services.items %}
+<button class="choice" id="{{key}}" onclick="selectService('{{key}}')">
+<span class="icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+{% if key == "G" %}<path d="M5 3H3v5a5 5 0 0 0 10 0V3h-2M8 13v2a5.5 5.5 0 0 0 11 0v-2"/><circle cx="19" cy="10" r="2.5"/>
+{% elif key == "P" %}<circle cx="12" cy="13" r="9"/><path d="M12 4q5 4 0 4M8 12h.5M15.5 12h.5M9 16q3 3 6 0"/>
+{% else %}<path d="M12 4C3-1 1 7 5 13c1 3 1 8 4 8 2 0 1-7 3-7s1 7 3 7c3 0 3-5 4-8 4-6 2-14-7-9ZM10 3l4 3"/>{% endif %}
+</svg></span><span>{{info.0}}<small>{{info.1}} · <span>…</span></small></span></button>
+{% endfor %}</section>
+<section class="card ticket" aria-live="polite">
+<div class="banner"><small id="label">Now serving</small><b id="code">—</b><span id="room"></span>{% include "art.html" %}</div>
+<div class="inside"><div id="progress" hidden><span class="on">Booked</span><span id="stage">Your turn</span><span id="end">Complete</span></div><h2 id="title">Loading queue…</h2>
+<div class="metrics"><div><small id="ahead">Waiting</small><b id="count">—</b></div><div><small id="estimate">Estimated wait</small><b id="time">—</b></div></div>
+<div id="list" hidden></div>
+<form id="controls">{% csrf_token %}<button id="action" disabled>Book token</button></form>
+<small id="hint"></small><p class="error" id="error" role="alert"></p></div></section></div>
+{% if patient_url %}
+<section class="card scan"><img src="/phone.svg" alt="Patient queue QR code"><div>
+<h2>Join from your phone</h2><p>Connect to the same Wi-Fi and scan this code to book a token.</p>
+<a href="{{patient_url}}" target="_blank" rel="noopener">{{patient_url}}</a></div></section>
+{% endif %}
+<script>
+const el=id=>document.getElementById(id), staff={{staff|yesno:"true,false"}};
+let data,key='G',busy=false,seq=0,ws,action;
+function selectService(k){key=k;render()}
+function render(){
+ if(!data)return;
+ const m=data.mine, active=!staff && ['waiting','serving'].includes(m?.status);
+ if(active)key=m.service;
+ const q=data.queues[key], serving=active && m.status==='serving';
+ document.querySelector('.grid').classList.toggle('active',!!active);
+ if(!staff){
+  el('heading').textContent=active?'Your visit':'Clinic queue';
+  el('subtitle').textContent=active?q.name+' · '+q.room:'Book a token and follow your turn from your phone.';
+  el('progress').hidden=!active&&m?.status!=='done';
+  el('stage').classList.toggle('on',serving||m?.status==='done');
+  el('end').classList.toggle('on',m?.status==='done');
+ }
+ for(const [k,v] of Object.entries(data.queues)){
+  const btn=el(k);btn.classList.toggle('selected',k===key);btn.setAttribute('aria-pressed',k===key);
+  btn.disabled=busy||!!active&&key!==k;
+  btn.querySelector('small span').textContent=v.waiting.length+' waiting';
+ }
+ el('label').textContent=active?'Your token':q.current?'Now serving':'Queue status';
+ el('code').textContent=active?m.code:q.current||(q.waiting.length?'Waiting':'Open');
+ el('room').textContent=q.room;
+ el('title').textContent=serving?'It’s your turn! Go to '+q.room:active?'Now serving · '+(q.current||'No one yet'):q.name;
+ el('ahead').textContent=active?'Waiting ahead':'In queue';
+ el('count').textContent=serving?0:active?q.ahead:q.waiting.length;
+ el('estimate').textContent=staff?'Next token':'Estimated wait';
+ el('time').textContent=staff?q.waiting[0]||'—':serving?'Now':q.minutes+' min';
+ el('list').replaceChildren(...(staff?q.waiting:[]).map(code=>{let span=document.createElement('span');span.textContent=code;return span}));
+ action=staff?q.current?'finish':'call':active?'cancel':'book';
+ el('action').textContent={book:'Book token  →',cancel:'Leave queue',call:'Call next token',finish:'Finish consultation'}[action];
+ el('action').hidden=serving;
+ el('action').classList.toggle('leave',action==='cancel');
+ el('action').disabled=busy||staff&&!q.current&&!q.waiting.length;
+ el('hint').textContent=staff?(q.waiting.length?'Waiting list · first come, first served':'No patients waiting in this department.'):active?'Keep this page open to follow your turn.':m?.status==='done'?'Your last visit is complete.':m?.status==='cancelled'?'You left the queue.':'One active token per browser. Wait times are approximate.';
+}
+async function refresh(){
+ const id=++seq;
+ try{
+ const r=await fetch('/state/',{cache:'no-store'}), d=await r.json();
+ if(id!==seq)return;
+ if(!r.ok)throw Error(d.error);
+ data=d;if(el('error').textContent.startsWith('Unable to sync'))el('error').textContent='';render();el('live').textContent=ws?.readyState===1?'● Live':'Refreshing';
+ }catch(e){el('live').textContent='Offline';el('action').disabled=true;el('error').textContent='Unable to sync. Reload if this continues.'}
+}
+el('controls').onsubmit=async e=>{
+ e.preventDefault();if(busy||!data)return;
+ if(action==='cancel'&&!confirm('Leave the queue and release your token?'))return;
+ busy=true;render();el('error').textContent='';
+ const q=data.queues[key],body=new FormData(e.target);
+ body.set('service',key);body.set('current',q.current||'');body.set('next',q.waiting[0]||'');body.set('code',data.mine?.code||'');
+ try{const r=await fetch('/action/'+action+'/',{method:'POST',body});if(!r.ok)el('error').textContent=(await r.json()).error}
+ catch{el('error').textContent='Could not confirm the action. Check the queue.'}
+ busy=false;await refresh();
+};
+function connect(){
+ ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws/');
+ ws.onmessage=refresh;ws.onclose=()=>{el('live').textContent='Reconnecting';setTimeout(connect,3000)};
+}
+refresh();connect();setInterval(refresh,15000);window.addEventListener('focus',refresh);
+</script>{% endblock %}

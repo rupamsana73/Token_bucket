@@ -1,0 +1,6 @@
+Django>=5.2,<5.3
+channels>=4.3,<5
+channels-redis>=4.3,<5
+uvicorn>=0.34,<1
+wsproto>=1.2,<2
+qrcode>=8,<9

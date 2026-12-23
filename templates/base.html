@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Willow Clinic · Live queue</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f7f6;color:#163b3b;font:16px/1.5 "Segoe UI",sans-serif}
+header{background:white;border-bottom:1px solid #dfe7e5}nav,main{width:min(1050px,92%);margin:auto}
+nav,.row,.brand{display:flex;align-items:center;justify-content:space-between;gap:12px}nav{height:78px}
+a{color:#176963;text-decoration:none;font-weight:600;font-size:14px}a:hover{text-decoration:underline}
+.brand{font-size:21px;letter-spacing:-.8px;color:#103f3c;font-weight:750}.brand svg{width:36px}
+main{padding:46px 0}h1,h2,p{margin:0}h1{font-size:clamp(30px,5vw,42px);letter-spacing:-1.6px;line-height:1.25}
+p,small{color:#597171}p{margin:6px 0 24px}h2{font-size:20px;letter-spacing:-.45px}
+.card{background:white;border:1px solid #dae6e2;border-radius:21px;padding:28px;box-shadow:0 6px 18px #17433a05}
+button,input{font:inherit;border-radius:12px;padding:14px;width:100%;border:1px solid #cdded9}
+button{cursor:pointer;background:#106f63;color:white;font-weight:600;border:0}button:hover{background:#09594e}button:disabled{cursor:default;opacity:.6}
+.link{padding:0;background:none!important;color:#176963;font-size:14px;width:auto}
+.error,.errorlist{color:#a73128}.error:empty{display:none}
+@media(max-width:600px){nav{height:65px}.brand{font-size:18px;gap:6px}.brand svg{width:29px}main{padding:26px 0}.card{padding:20px}}
+body{background:linear-gradient(155deg,#eaf5ef 0,transparent 520px),#f5f7f6;min-height:100vh}
+button,a{transition:background .15s,box-shadow .15s}
+:focus-visible{outline:3px solid #d69832;outline-offset:3px}
+.card{box-shadow:0 8px 30px #103b3310}
+@media(max-width:450px){nav .row{gap:9px}nav .row a,nav .link{font-size:12px}}
+</style>
+<header><nav><a class="brand" href="/"><svg viewBox="0 0 40 40"><rect width="40" height="40" rx="13" fill="#106f63"/><path d="M20 10v20M10 20h20" stroke="white" stroke-width="7" stroke-linecap="round"/><circle cx="30" cy="10" r="4" fill="#b9eb99"/></svg>Willow Clinic</a>
+{% if staff %}<div class="row"><a href="/">Patient view</a><form action="/logout/" method="post">{% csrf_token %}<button class="link">Sign out</button></form></div>{% elif not patient_only %}<a href="/desk/">Staff desk ↗</a>{% endif %}</nav></header>
+<main>{% block content %}{% endblock %}</main></html>

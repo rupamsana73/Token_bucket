@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block content %}
+<form method="post" class="card" style="max-width:420px;margin:5vh auto">{% csrf_token %}
+<h1>Staff sign-in</h1><p>Manage the clinic queues.</p>
+{% if request.user.is_authenticated and not request.user.is_staff %}A staff account is required.{% endif %}
+{{ form.as_p }}<button>Sign in</button></form>{% endblock %}
